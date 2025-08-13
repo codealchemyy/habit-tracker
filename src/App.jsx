@@ -1,35 +1,66 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+import { Header } from './components/Header.jsx'
+import { HabitForm } from './components/HabitForm.jsx'
+import { HabitList } from './components/HabitList.jsx'
 
+
+
+export const App = () => { 
+  const [habits, setHabits] = useState([])
+
+  //A state variable: habits starts as an empty array. You call setHabits(...) to replace it with a new array (immutably).
+
+  const total = habits.length
+  const completed = habits.filter(h => h.count >= h.goal).length
+
+
+  const addHabit = ({name, goal}) => {
+    const newName = String(name).trim();
+    const newGoal = Number(goal);
+    if (!newName || !Number.isFinite(newGoal) || newGoal < 1) return;
+
+    const newHabit = {
+      id: crypto.randomUUID(),
+      name: newName,
+      goal: newGoal,
+      count: 0,
+      date: new Date().toISOString().slice(0,10),
+    }
+    setHabits(prev => [...prev, newHabit])
+    
+  }
+
+  const increment = (id) => {
+    setHabits(prev => prev.map(h =>
+      h.id === id ? {...h, count: Math.min(h.count +1, h.goal)}
+      :h
+    ))
+  }
+
+  const decrement = (id) => {
+    setHabits(prev => prev.map(h =>
+      h.id === id ? {...h, count: Math.max(h.count -1, 0)}
+      :h
+    ))
+  }
+
+  const deleteHabit = (id) => {
+    setHabits(prev => prev.filter(h => h.id !== id))
+  }
+
+  
+
+  
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+      <div className="app">
+        <Header total={total} completed={completed} /> 
+        <HabitList habits={habits} onIncrement={increment} onDecrement={decrement} onDelete={deleteHabit}/>
+        <HabitForm onAddHabit={addHabit} /> 
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+
     </>
   )
 }
-
-export default App
